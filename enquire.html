@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title >Enquire - BR Sondlo Transports</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <div class="container">
+            <header>
+                <div class="brand">
+                    <div class="logo">BR</div>
+                    <div>
+                        <h1> Make an Enquiry</h1>
+                        <div style="color:var(--muted);font-size: 13px;">We will calculate your qoute instantly</div>
+                    </div>
+                </div>
+                <nav>
+                    <a href="services-customers.html" class="btn">Back to Services</a>
+                </nav>
+            </header>
+
+            <section id="fromArea">
+                <form id="enquireForm" onsubmit="return submitEnquiry(event)">
+                    <div id="commonFields">
+                        <label for="custName">Your Full Name</label>
+                        <input id="custName" type="text" required placeholder="Full Name">
+                        <label for="custEmail">Email</label>
+                        <input id="custEmail" type="email" required placeholder="you@example.com">
+                    </div>
+
+                    <div id="dynamicArea" style="margin-top: 12px;"></div>
+
+                    <div class="summary" id="summaryBox" style="display: none;">
+                        <div><strong>Subtotal</strong><span id="subAmt">R0.00</span></div>
+                        <div>VAT (15%) <span id="vatAmt">R0.00</span></div>
+                        <div style="font-weight: 700;color: #f7fbff;">Total<span id="totalAmt">R0.00</span></div>
+                    </div>
+
+                    <div style="margin-top:12px; display:flex; gap:8px; align-items:center;">
+                        <button class="btn-primary" type="submit">Confirm & Enquire</button>
+                        <button type="button" class="btn-ghost" onclick="resetForm()">Reset</button>
+                    </div>
+                </form>
+            </section>
+
+            <footer>&copy; BR Sondlo Transports</footer>
+        </div>
+
+        <script>
+            const VAT_RATE = 0.15;
+            const PRICES = {
+                long: {perDay:2400, driver:800},
+                domestic: {perHour:100, driver:500}
+            };
+
+            function qParam(name){ return new URLSearchParams(location.search).get(name); }
+
+            function formatZAR(n){return 'R' + n.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+            function buildLong(){
+                return (
+                    <div>
+                <label htmlFor="days">Number of days</label>
+                <input id="days" type="number" min="1" step="1" defaultValue="1" className="small"/>
+                <div style={"marginTop:8px"}>
+                    <lable><input id="driver" type="checkbox"/> Need a driver (R${PRICES.long.driver}) </lable>
+                </div>
+                <div style="margin-top:10px; color:var(--muted)"> Rate per day: ${formatZAR(PRICES.long.perDay)}</div>
+                </div>
+            );             
+            }
+
+            function buildDomestic(){
+                return (
+                    <div>
+                <label htmlFor="hours">Number of hours</label>
+                <input id="hours" type="number" min="1" step="0.5" defaultValue="1" className="small"/>
+                <div style={"marginTop:8px"}>
+                    <lable><input id="driver" type="checkbox"/> Need a driver (R${PRICES.domestic.driver}) </lable>
+                </div>
+                <div style="margin-top:10px; color:var(--muted)"> Rate per day: ${formatZAR(PRICES.domestic.perHour)}</div>
+                </div>
+            );             
+            }
+
+            function showSummary(subtotal){
+                const vat = subtotal * VAT_RATE;
+                const total = subtotal + vat;
+                document.getElementById('summaryBox').style.display = 'block';
+                document.getElementById(sumAmt).textContent = formatZAR(subtotal);
+                document.getElementById('vatAmt').textContent = formatZAR(vat);
+                document.getElementById('totalAmt').textContent = formatZAR(total);
+            }
+
+            function calcAndShow(type){
+                let subtotal = 0;
+                if(type === 'long'){
+                    const day = Number(document.getElementById('days').value || 0);
+                    const driver = document.getElementById('driver').checked;
+                    subtotal = days * PRICES.long.perDay + (driver ? PRICES.long.driver : 0);
+                } else{
+                     const hours = Number(document.getElementById('hours').value || 0);
+                    const driver = document.getElementById('driver').checked;
+                    subtotal = hours * PRICES.domestic.perHour + (driver ? PRICES.domestic.driver : 0);
+                }
+                showSummary(subtotal);
+            }
+
+            function resetForm(){
+                document.getElementById('enquireForm').reset();
+                document.getElementById('summaryBox').style.display='none';
+            }
+
+            function submitEnquiry(e){
+                e.preventDefault();
+                const type = qParam('type') || 'domestic';
+                const dyn = document.getElementById('dynamicArea');
+                calcAndShow(type);
+                alert('Enquiry submitted! A representative will contact you soon. (This demo store no server data)');
+                return false;
+            }
+
+            (function init(){
+                const type = qParam('type') || 'domestic';
+                const dyn = document.getElementById('dynamicArea');
+                if(type === 'long'){
+                    dyn.innerHTML = buildLong();
+                } else {
+                    dyn.innerHTML = buildDomestic();
+                }
+                dyn.addEventListener('input', ()=> calcAndShow(type));
+                calcAndShow(type);
+            })();
+        </script>
+</body>
+</html>
